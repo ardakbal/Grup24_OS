@@ -1,0 +1,1 @@
+// 2. deneme main.c
