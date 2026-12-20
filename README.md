@@ -1,14 +1,14 @@
-# Grup 24 — Çoklu İş Parçacıklı Üretici-Tüketici ve Kilitlenme (Deadlock) Analiz Sistemi
+# Grup 24 — Çoklu İş Parçacıklı Üretici-Tüketici ve Deadlock Analiz Sistemi
 
-Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü **2026–2027 Güz İşletim Sistemleri Dersi Projesi**.
+Sakarya Üniversitesi | Bilgisayar Mühendisliği Bölümü | 2026–2027 Güz | İşletim Sistemleri Dersi Projesi.
 
 ## Grup Üyeleri
 
-| Üye | Öğrenci No | Rol |
-| :--- | :--- | :--- |
-| Arda (1. Üye) | B231210024 | Proje Yürütücüsü — Mimari, Config Parser, Bounded Buffer, Senkronizasyon |
-| Nureddincan (2. Üye) | B241210060 | Üretici/Tüketici İş Parçacıkları, Loglama ve Performans Metrikleri |
-| Samet (3. Üye) | B231210041 | Kilitlenme (Deadlock) Tespit Modülü ve 5 Deney Senaryosu |
+| Üye                  | Öğrenci No | Rol                                                                      |
+|:-------------------- |:---------- |:------------------------------------------------------------------------ |
+| Arda AKBAL           | B231210024 | Proje Yürütücüsü — Mimari, Config Parser, Bounded Buffer, Senkronizasyon |
+| Nureddin Can ERDEĞER | B231210041 | Üretici/Tüketici İş Parçacıkları, Loglama ve Performans Metrikleri       |
+| Abdülsamet AKAN      | B241210060 | Kilitlenme (Deadlock) Tespit Modülü ve 5 Deney Senaryosu                 |
 
 ## Dizin Yapısı
 
