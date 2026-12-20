@@ -69,3 +69,13 @@ B>C3>A      // C3 ara düğümü B'den tüketir ve A'ya üretir
 P1:10       // P1 üreticisi her 10 ms'de bir öğe üretir
 C1:10       // C1 tüketicisi her 10 ms'de bir öğe tüketir
 ```
+
+## Modül Arayüzleri (Ekip Entegrasyon Kontratı)
+
+`src/main.c` aşağıdaki iş parçacığı giriş fonksiyonlarını çağırır:
+
+- **`src/producer.h` (2. Üye):** `void *producer_thread(void *arg);` (`arg` → `ThreadArg *`)
+- **`src/consumer.h` (2. Üye):** `void *consumer_thread(void *arg);` (`arg` → `ThreadArg *`, hem tüketici hem hibrit düğümler)
+- **`src/deadlock.h` (3. Üye):** `void *deadlock_monitor_thread(void *arg);` (`arg` → `SimContext *`)
+
+Ortak veri yapıları ve senkronizasyon fonksiyonları `src/common/utils.h` içinde tanımlıdır.
