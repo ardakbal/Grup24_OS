@@ -14,11 +14,27 @@ Her senaryo 60 saniye için yapılandırılır. Aynı makinede, aynı derleyici 
 
 ## f. Performans değerlendirmesi
 
-Verim, son tüketicilerin işlemeyi bitirdiği öğe sayısının ölçülen deney süresine bölünmesiyle bulunur. Bir öğenin ara tamponlar arasında birden çok kez taşınması verimi artırmaz. Süre dolduğunda kuyrukta veya işlemde kalan öğeler tamamlanmış sayılmaz.
+Üretim verimi, üreticilerin tamponlara başarıyla eklediği
+yeni öğe sayısının ölçülen çalışma süresine bölünmesiyle
+hesaplanır. Tüketim verimi ise son tüketicilerin işlemini
+tamamladığı öğe sayısının çalışma süresine oranıdır.
 
-Her iş parçacığı için çekişmeli kilit alma ve koşul bekleme süreleri monoton saatle mikrosaniye cinsinden ölçülür. Koşul beklemesi, kilidin yeniden alınmasına kadar sürer. Yapılandırılan işlem uykusu bu süreye katılmaz. Toplam bloke süresi, bütün iş parçacıklarının bekleme sürelerinin toplamıdır. Eşzamanlı beklemeler nedeniyle 60 saniyeyi aşabilir. Ortalama bekleme, toplam bloke süresinin bekleme sayısına bölümüdür. Hiç bekleme yoksa sıfır gösterilir. Kilitlenme sıklığı, ayrı kilitlenme olaylarının sayısının geçen saniyeye bölümüdür. Aynı kesintisiz döngü tekrar tarandığında yeni olay sayılmaz.
+Ara düğümlerin gerçekleştirdiği aktarımlar ayrı kaydedilir.
+Böylece aynı öğenin birden fazla kez sayılması önlenir.
 
-| Deney | Verim (öğe/sn) | Ort. bekleme (µs) | Toplam bloke (µs) | Kilitlenme sayısı | Sıklık (olay/sn) |
+Tampon işlemlerindeki bekleme süreleri monoton saat
+kullanılarak mikrosaniye cinsinden ölçülür. Ortalama
+bekleme süresi, toplam bekleme süresinin tampon çağrısı
+sayısına bölünmesiyle bulunur.
+
+Ortak tampon fonksiyonlarının ölçümleri kilit takibi ve
+loglama maliyetlerini de içerdiğinden toplam bloke süresi
+tahmini bir değer olarak değerlendirilir.
+
+Kilitlenme sıklığı, ayrı kilitlenme olaylarının sayısının
+ölçülen çalışma süresine bölünmesiyle hesaplanır.
+
+| Deney | Tüketim verimi (öğe/sn) | Ort. bekleme (ms) | Tahmini bloke (ms) | Kilitlenme | Sıklık (olay/sn) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | — | — | — | — | — |
 | 2 | — | — | — | — | — |
@@ -26,4 +42,5 @@ Her iş parçacığı için çekişmeli kilit alma ve koşul bekleme süreleri m
 | 4 | — | — | — | — | — |
 | 5 | — | — | — | — | — |
 
-**Taslak notu.** Çizgiler ölçüm bekleyen alanları gösterir. Son raporda terminal özetlerinden tabloyu doldurun. İlk iki deneyde iş parçacığı sayısı ve tampon kapasitesi birlikte değiştiğinden verim farkını tek bir etkene bağlamayın. Dördüncü deneyde üreticilerin kuramsal toplam hızı saniyede 80 öğedir. Ölçülen verimi bu değerle ve tüketicilerin bloke süreleriyle karşılaştırın. Beşinci deneyde ara aktarım sayılarını son tüketicilerin tamamladığı öğelerden ayrı değerlendirin.
+Deney sonuçları, 60 saniyelik çalışmaların terminal
+çıktıları elde edildikten sonra tabloya eklenecektir.
