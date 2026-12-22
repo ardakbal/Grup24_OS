@@ -1,176 +1,177 @@
 #define _POSIX_C_SOURCE 200809L
+
 #include "producer.h"
 
 #include <errno.h>
 #include <inttypes.h>
 #include <limits.h>
-#include <stdio.h>
 #include <time.h>
 
-/* Log kilidi tek bir satırı korur. Log kilidini tutarken hiçbir tampon
- * kilidi istenmez. Böylece loglama yeni bir kilit döngüsü oluşturmaz. */
-static pthread_mutex_t log_mutex = PTHREAD_MUTEX_INITIALIZER;
-
-/* Duvar saati değişse bile süre ölçümleri geriye gitmemelidir. */
-static uint64_t now_us(void)
+/*
+ * Yapılandırma dosyasında belirtilen milisaniye
+ * cinsinden çalışma aralığını simüle eder.
+ *
+ * Uzun beklemeler küçük parçalara ayrılarak
+ * simülasyonun sonlandırılması kontrol edilir.
+ * Bekleme sırasında tampon kilidi tutulmaz.
+ */
+bool worker_delay(const ThreadArg *arg)
 {
-    struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return (uint64_t)t.tv_sec * 1000000 + t.tv_nsec / 1000;
-}
+    int remaining = arg->tcfg->interval_ms;
 
-/* Damga, monoton saat başlangıcından itibaren saniye ve mikrosaniyedir. */
-static void log_event(const char *name, const char *event, const char *detail,
-                      const int *value)
-{
-    pthread_mutex_lock(&log_mutex);
-    uint64_t t = now_us();
-    printf("[%" PRIu64 ".%06" PRIu64 "] %s | %s | %s",
-           t / 1000000, t % 1000000, name, event, detail);
-    if (value)
-        printf(" | öğe=%d", *value);
-    putchar('\n');
-    pthread_mutex_unlock(&log_mutex);
-}
+    while (remaining > 0 && arg->ctx->running) {
+        int ms = remaining > 50 ? 50 : remaining;
 
-/* İzleyici, aynı döngüyü her taramada tekrar saymadan yeni tespitte çağırır. */
-void worker_log_deadlock(const char *chain)
-{
-    log_event("İzleyici", "DEADLOCK", chain, NULL);
-}
+        struct timespec delay = {
+            .tv_sec = 0,
+            .tv_nsec = ms * 1000000L
+        };
 
-/* Bekleyen yazıcıları ve okuyucuları birlikte uyandırır. Kapalı bayrağı
- * koşullarla aynı mutex altında değiştirilir, uyanma bildirimi kaybolmaz. */
-void worker_buffer_close(WorkerBuffer *b)
-{
-    pthread_mutex_lock(&b->mutex);
-    b->closed = true;
-    pthread_cond_broadcast(&b->not_empty);
-    pthread_cond_broadcast(&b->not_full);
-    pthread_mutex_unlock(&b->mutex);
-}
-
-/* Kuyruk belleğinin sahibi ana programdır. Burada sadece kilitler temizlenir. */
-void worker_buffer_destroy(WorkerBuffer *b)
-{
-    pthread_cond_destroy(&b->not_empty);
-    pthread_cond_destroy(&b->not_full);
-    pthread_mutex_destroy(&b->mutex);
-}
-
-/* Uzun hesaplamaları kısa dilimlere bölerek kapanmaya hızlı yanıt veririz.
- * Uyku sırasında tampon kilidi tutulmaz. Sinyal keserse kalan süre uyunur. */
-bool worker_delay(WorkerArgs *w, WorkerBuffer *b)
-{
-    unsigned left = w->delay_ms;
-    while (left) {
-        if (b->closed)
-            return false;
-        unsigned ms = left > 50 ? 50 : left;
-        struct timespec delay = {0, (long)ms * 1000000L};
         while (nanosleep(&delay, &delay) != 0) {
             if (errno != EINTR) {
-                w->error = errno;
+                log_event(arg->ctx,
+                          "%s: Bekleme hatası.",
+                          arg->tcfg->name);
                 return false;
             }
+
+            if (!arg->ctx->running)
+                return false;
         }
-        left -= ms;
+
+        remaining -= ms;
     }
-    return !b->closed;
+
+    return arg->ctx->running != 0;
 }
 
-/* Sadece çekişmeli kilit ve koşul beklemelerini sayarız. Normal işlem,
- * hesaplama uykusu ve log yazımı bloke süresine doğrudan eklenmez. */
-static void record_wait(WorkerArgs *w, uint64_t start)
+/*
+ * Üretilen veya işlenen öğeyi hedef tampona ekler.
+ *
+ * Tampon kilitleme ve dolu tamponda bekleme
+ * işlemleri ortak buffer_push fonksiyonundadır.
+ * Bu nedenle burada ikinci bir kilit alınmaz.
+ */
+bool worker_push(const ThreadArg *arg,
+                 WorkerStats *stats, int item)
 {
-    w->metrics.blocked_us += now_us() - start;
-    w->metrics.waits++;
-}
+    SimContext *ctx = arg->ctx;
+    const ThreadConfig *t = arg->tcfg;
 
-/* Kontrol ve aktarım tek kritik bölgededir. Koşul beklerken mutex otomatik
- * bırakılır ve dönüşte yeniden alınır. Başka bir iş parçacığı önce davranmış
- * olabileceği için her uyanışta kuyruk işlemini yeniden deneriz. */
-bool worker_transfer(WorkerArgs *w, WorkerBuffer *b, int *value, bool push)
-{
-    int rc = pthread_mutex_trylock(&b->mutex);
-    if (rc == EBUSY) {
-        uint64_t start = now_us();
-        rc = pthread_mutex_lock(&b->mutex);
-        record_wait(w, start);
-    }
-    if (rc) {
-        w->error = rc;
+    Buffer *out = &ctx->buffers[t->out_buf];
+
+    uint64_t wait = 0;
+
+    int result = buffer_push(ctx, out, item,
+                             t->index, &wait);
+
+    stats->attempts++;
+    stats->wait_us += wait;
+
+    if (result != 0)
         return false;
+
+    /*
+     * Ara düğümlerin aktardığı öğeler yeni üretim
+     * olarak sayılmaz. Böylece aynı öğenin tekrar
+     * sayılması engellenir.
+     */
+    if (t->type == THREAD_HYBRID) {
+        stats->forwarded++;
+
+        log_event(ctx,
+                  "%s: %c tamponuna %d aktardı.",
+                  t->name, out->name, item);
+    } else {
+        stats->produced++;
+
+        log_event(ctx,
+                  "%s: %c tamponuna %d üretti.",
+                  t->name, out->name, item);
     }
-    log_event(w->name, "kilidi aldı", b->name, NULL);
-    bool done = false;
-    while (!b->closed) {
-        done = push ? b->try_push(b->queue, *value) : b->try_pop(b->queue, value);
-        if (done) {
-            if (push)
-                w->metrics.produced++;
-            else
-                w->metrics.consumed++;
-            log_event(w->name, push ? "üretti" : "tüketti", b->name, value);
-            pthread_cond_signal(push ? &b->not_empty : &b->not_full);
-            break;
-        }
-        log_event(w->name, push ? "dolu, kilidi bırakıp bekliyor" :
-                                  "boş, kilidi bırakıp bekliyor", b->name, NULL);
-        uint64_t start = now_us();
-        rc = pthread_cond_wait(push ? &b->not_full : &b->not_empty, &b->mutex);
-        record_wait(w, start);
-        if (rc) {
-            w->error = rc;
-            break;
-        }
-        log_event(w->name, "kilidi tekrar aldı", b->name, NULL);
-    }
-    pthread_mutex_unlock(&b->mutex);
-    log_event(w->name, "kilidi bıraktı", b->name, NULL);
-    return done;
+
+    return true;
 }
 
-/* Her üretici kendi sıra numarasını üretir. Dolu tamponda beklerken aynı
- * değer korunur. İşaretli tamsayı taşmasını önlemek için başa dönülür. */
+/*
+ * İş parçacığı sonlandığında yerel sayaçlarını
+ * ortak performans sayaçlarına aktarır.
+ *
+ * Birden fazla iş parçacığı aynı anda sonlanabileceği
+ * için ortak sayaçlar mutex ile korunur.
+ */
+void worker_finish(const ThreadArg *arg,
+                   const WorkerStats *stats)
+{
+    Metrics *m = &arg->ctx->metrics;
+
+    pthread_mutex_lock(&m->mutex);
+
+    m->produced_count += stats->produced;
+    m->consumed_count += stats->consumed;
+    m->total_wait_us += stats->wait_us;
+    m->wait_events += stats->attempts;
+
+    /*
+     * Ortak tampon fonksiyonları gerçek bloke süresini
+     * ayrı vermediğinden bekleme süresi tahmin olarak
+     * kullanılır.
+     */
+    m->total_block_us += stats->wait_us;
+
+    pthread_mutex_unlock(&m->mutex);
+
+    log_event(arg->ctx,
+              "%s: Üretim=%" PRIu64
+              ", Tüketim=%" PRIu64
+              ", Aktarım=%" PRIu64
+              ", Bekleme=%" PRIu64 " us",
+              arg->tcfg->name,
+              stats->produced,
+              stats->consumed,
+              stats->forwarded,
+              stats->wait_us);
+}
+
+/*
+ * Üretici iş parçacığının ana çalışma döngüsüdür.
+ * Her üretici kendi sıra numarasını üretir.
+ * Simülasyon sona erene kadar hedef tampona
+ * belirlenen aralıklarla tamsayı ekler.
+ */
 void *producer_thread(void *arg)
 {
-    WorkerArgs *w = arg;
-    if (!w || !w->name || !w->out_buffer || !w->out_buffer->try_push) {
-        if (w)
-            w->error = EINVAL;
+    const ThreadArg *a = arg;
+
+    if (!a || !a->ctx || !a->tcfg)
+        return NULL;
+
+    const ThreadConfig *t = a->tcfg;
+
+    if (t->type != THREAD_PRODUCER ||
+        t->out_buf < 0 ||
+        t->out_buf >= MAX_BUFFERS) {
+        log_event(a->ctx,
+                  "%s: Geçersiz üretici bağlantısı.",
+                  t->name);
         return NULL;
     }
-    int value = 1;
-    while (worker_delay(w, w->out_buffer) &&
-           worker_transfer(w, w->out_buffer, &value, true))
-        value = value == INT_MAX ? 1 : value + 1;
-    return NULL;
-}
 
-/* Son tüketicinin işlemini bitirdiği öğe verime bir kez girer. Ara düğüm
- * aktarımları ayrı görünür. Genel ortalama, toplam bloke süresinin toplam
- * bekleme sayısına bölümüdür. Aynı anda bekleyenlerin süreleri toplanır. */
-void worker_summary(const WorkerArgs *workers, size_t count,
-                    double elapsed_seconds, uint64_t deadlocks)
-{
-    uint64_t completed = 0, blocked = 0, waits = 0;
-    pthread_mutex_lock(&log_mutex);
-    puts("İş parçacığı | Üretim | Tüketim | Tamamlanan | Bekleme | Bloke (us) | Ort. (us) | Hata");
-    for (size_t i = 0; i < count; i++) {
-        const WorkerMetrics *m = &workers[i].metrics;
-        printf("%s | %" PRIu64 " | %" PRIu64 " | %" PRIu64 " | %" PRIu64
-               " | %" PRIu64 " | %.2f | %d\n", workers[i].name, m->produced,
-               m->consumed, m->completed, m->waits, m->blocked_us,
-               m->waits ? (double)m->blocked_us / m->waits : 0, workers[i].error);
-        completed += m->completed;
-        blocked += m->blocked_us;
-        waits += m->waits;
+    WorkerStats stats = {0};
+    int item = 1;
+
+    while (a->ctx->running) {
+        if (!worker_delay(a))
+            break;
+
+        if (!worker_push(a, &stats, item))
+            break;
+
+        /* Tamsayı taşmasını önle. */
+        item = item == INT_MAX ? 1 : item + 1;
     }
-    printf("Verim: %.2f öğe/sn | Ortalama bekleme: %.2f us | Toplam bloke: %" PRIu64
-           " us | Deadlock: %" PRIu64 " (%.4f olay/sn)\n",
-           elapsed_seconds > 0 ? completed / elapsed_seconds : 0,
-           waits ? (double)blocked / waits : 0, blocked, deadlocks,
-           elapsed_seconds > 0 ? deadlocks / elapsed_seconds : 0);
-    pthread_mutex_unlock(&log_mutex);
+
+    worker_finish(a, &stats);
+
+    return NULL;
 }
