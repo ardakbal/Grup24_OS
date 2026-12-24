@@ -9,6 +9,7 @@
 #include "utils.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -299,17 +300,26 @@ void buffer_broadcast_all(Buffer *buf) {
     pthread_mutex_unlock(&buf->mutex);
 }
 
-int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t *wait_us_out) {
+int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t *wait_us_out, uint64_t *block_us_out) {
     if (ctx == NULL || buf == NULL || buf->data == NULL) {
         return -1;
     }
 
     const char *tname = ctx->config.threads[thread_idx].name;
-    uint64_t t_start = get_time_us();
+
 
     /* Kilit bekleme durumunu deadlock izleyiciye bildir */
     tracker_set_waiting(&ctx->tracker, thread_idx, buf->id);
-    pthread_mutex_lock(&buf->mutex);
+    /* İlk denemede alınan kilidin maliyeti bloke süresine girmez. */
+    uint64_t start = get_time_us();
+    int rc = pthread_mutex_trylock(&buf->mutex);
+    if (rc == EBUSY) {
+        if (pthread_mutex_lock(&buf->mutex) != 0) return -1;
+    } else if (rc != 0) {
+        return -1;
+    }
+    uint64_t waited = get_time_us() - start;
+    uint64_t blocked = rc == EBUSY ? waited : 0;
     tracker_set_holder(&ctx->tracker, buf->id, thread_idx);
     log_event(ctx, "İş parçacığı %s, %c tampon kilidini aldı.", tname, buf->name);
 
@@ -317,11 +327,15 @@ int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t
     while (buf->count == buf->capacity && ctx->running) {
         tracker_release_holder(&ctx->tracker, buf->id, thread_idx);
         tracker_set_waiting(&ctx->tracker, thread_idx, buf->id);
+        start = get_time_us();
         pthread_cond_wait(&buf->not_full, &buf->mutex);
+        uint64_t elapsed = get_time_us() - start;
+        waited += elapsed;
+        blocked += elapsed;
         tracker_set_holder(&ctx->tracker, buf->id, thread_idx);
     }
 
-    uint64_t waited = get_time_us() - t_start;
+    if (block_us_out) *block_us_out = blocked;
     if (wait_us_out != NULL) {
         *wait_us_out = waited;
     }
@@ -348,17 +362,26 @@ int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t
     return 0;
 }
 
-int buffer_pop(SimContext *ctx, Buffer *buf, int *item_out, int thread_idx, uint64_t *wait_us_out) {
+int buffer_pop(SimContext *ctx, Buffer *buf, int *item_out, int thread_idx, uint64_t *wait_us_out, uint64_t *block_us_out) {
     if (ctx == NULL || buf == NULL || buf->data == NULL || item_out == NULL) {
         return -1;
     }
 
     const char *tname = ctx->config.threads[thread_idx].name;
-    uint64_t t_start = get_time_us();
+
 
     /* Kilit bekleme durumunu deadlock izleyiciye bildir */
     tracker_set_waiting(&ctx->tracker, thread_idx, buf->id);
-    pthread_mutex_lock(&buf->mutex);
+    /* İlk denemede alınan kilidin maliyeti bloke süresine girmez. */
+    uint64_t start = get_time_us();
+    int rc = pthread_mutex_trylock(&buf->mutex);
+    if (rc == EBUSY) {
+        if (pthread_mutex_lock(&buf->mutex) != 0) return -1;
+    } else if (rc != 0) {
+        return -1;
+    }
+    uint64_t waited = get_time_us() - start;
+    uint64_t blocked = rc == EBUSY ? waited : 0;
     tracker_set_holder(&ctx->tracker, buf->id, thread_idx);
     log_event(ctx, "İş parçacığı %s, %c tampon kilidini aldı.", tname, buf->name);
 
@@ -366,11 +389,15 @@ int buffer_pop(SimContext *ctx, Buffer *buf, int *item_out, int thread_idx, uint
     while (buf->count == 0 && ctx->running) {
         tracker_release_holder(&ctx->tracker, buf->id, thread_idx);
         tracker_set_waiting(&ctx->tracker, thread_idx, buf->id);
+        start = get_time_us();
         pthread_cond_wait(&buf->not_empty, &buf->mutex);
+        uint64_t elapsed = get_time_us() - start;
+        waited += elapsed;
+        blocked += elapsed;
         tracker_set_holder(&ctx->tracker, buf->id, thread_idx);
     }
 
-    uint64_t waited = get_time_us() - t_start;
+    if (block_us_out) *block_us_out = blocked;
     if (wait_us_out != NULL) {
         *wait_us_out = waited;
     }
@@ -460,6 +487,7 @@ void metrics_print_summary(SimContext *ctx) {
     printf(" Toplam Tüketilen Öğe        : %llu\n", (unsigned long long)m->consumed_count);
     printf(" Üretim Verimi (Throughput)  : %.2f öğe/sn\n", prod_tp);
     printf(" Tüketim Verimi (Throughput) : %.2f öğe/sn\n", cons_tp);
+    printf(" Tampon Çağrısı Sayısı       : %llu\n", (unsigned long long)m->wait_events);
     printf(" Ortalama Bekleme Süresi     : %.3f ms\n", avg_wait);
     printf(" Toplam Bloke Olma Süresi    : %.3f ms\n", total_blk);
     printf(" Tespit Edilen Kilitlenme    : %llu\n", (unsigned long long)m->deadlock_count);

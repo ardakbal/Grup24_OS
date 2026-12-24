@@ -44,7 +44,7 @@ void *consumer_thread(void *arg)
 
     while (ctx->running) {
         int item;
-        uint64_t wait = 0;
+        uint64_t wait = 0, blocked = 0;
 
         /*
          * Tampon boşsa buffer_pop bekler.
@@ -52,10 +52,11 @@ void *consumer_thread(void *arg)
          * Fonksiyon döndüğünde giriş kilidi bırakılmıştır.
          */
         int result = buffer_pop(ctx, in, &item,
-                                t->index, &wait);
+                                t->index, &wait, &blocked);
 
         stats.attempts++;
         stats.wait_us += wait;
+        stats.block_us += blocked;
 
         if (result != 0)
             break;

@@ -13,6 +13,7 @@ typedef struct {
     uint64_t forwarded;
     uint64_t attempts;
     uint64_t wait_us;
+    uint64_t block_us;
 } WorkerStats;
 
 /* Üretici iş parçacığının başlangıç fonksiyonu. */

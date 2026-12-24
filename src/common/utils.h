@@ -92,7 +92,7 @@ typedef struct {
     uint64_t        produced_count;     /* Toplam üretilen öğe sayısı */
     uint64_t        consumed_count;     /* Toplam tüketilen öğe sayısı */
     uint64_t        total_wait_us;      /* Toplam kilit/tampon bekleme süresi (us) */
-    uint64_t        wait_events;        /* Bekleme olayı sayısı */
+    uint64_t        wait_events;        /* Beklemesiz çağrılar dahil tampon çağrısı sayısı */
     uint64_t        total_block_us;     /* İş parçacıklarının toplam bloke süresi (us) */
     uint64_t        deadlock_count;     /* Tespit edilen kilitlenme (deadlock) sayısı */
     uint64_t        start_time_us;      /* Simülasyon başlangıç zamanı (us) */
@@ -157,10 +157,11 @@ void buffer_destroy(Buffer *buf);
  * @param buf         Hedef tampon.
  * @param item        Eklenecek tamsayı değer.
  * @param thread_idx  Çağıran iş parçacığının indeksi.
- * @param wait_us_out Bekleme/bloke olma süresinin (mikrosaniye) yazılacağı adres (NULL olabilir).
+ * @param wait_us_out Kilit alma ve koşul bekleme süresi (us, NULL olabilir).
+ * @param block_us_out Çekişmeli kilit ve koşul bekleme süresi (us, NULL olabilir).
  * @return Başarılıysa 0, simülasyon sonlandığı için çıkıldıysa -1.
  */
-int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t *wait_us_out);
+int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t *wait_us_out, uint64_t *block_us_out);
 
 /**
  * @brief Tampondan öğe çıkarır; tampon boşsa veri gelene veya simülasyon bitene kadar bekler.
@@ -168,10 +169,11 @@ int buffer_push(SimContext *ctx, Buffer *buf, int item, int thread_idx, uint64_t
  * @param buf         Kaynak tampon.
  * @param item_out    Çıkarılan tamsayı değerin yazılacağı adres.
  * @param thread_idx  Çağıran iş parçacığının indeksi.
- * @param wait_us_out Bekleme/bloke olma süresinin (mikrosaniye) yazılacağı adres (NULL olabilir).
+ * @param wait_us_out Kilit alma ve koşul bekleme süresi (us, NULL olabilir).
+ * @param block_us_out Çekişmeli kilit ve koşul bekleme süresi (us, NULL olabilir).
  * @return Başarılıysa 0, simülasyon sonlandığı için çıkıldıysa -1.
  */
-int buffer_pop(SimContext *ctx, Buffer *buf, int *item_out, int thread_idx, uint64_t *wait_us_out);
+int buffer_pop(SimContext *ctx, Buffer *buf, int *item_out, int thread_idx, uint64_t *wait_us_out, uint64_t *block_us_out);
 
 /**
  * @brief Simülasyon sonlandırılırken tamponlarda bekleyen tüm iş parçacıklarını uyandırır.
