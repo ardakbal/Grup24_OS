@@ -36,11 +36,12 @@ Kilitlenme sıklığı, ayrı kilitlenme olaylarının sayısının
 
 | Deney | Tüketim verimi (öğe/sn) | Ort. bekleme (ms) | Tahmini bloke (ms) | Kilitlenme | Sıklık (olay/sn) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | — | — | — | — | — |
-| 2 | — | — | — | — | — |
-| 3 | — | — | — | — | — |
-| 4 | — | — | — | — | — |
-| 5 | — | — | — | — | — |
+| 1 | 192.98 | 0.063 | 1449.362 | 0 | 0.0000 |
+| 2 | 964.70 | 0.158 | 18282.654 | 0 | 0.0000 |
+| 3 | 287.79 | 2.091 | 105552.791 | 6 | 0.0999 |
+| 4 | 78.96 | 58.095 | 551555.649 | 0 | 0.0000 |
+| 5 | 19.67 | 79.386 | 563403.878 | 0 | 0.0000 |
 
 Deney sonuçları, 60 saniyelik çalışmaların terminal
-çıktıları elde edildikten sonra tabloya eklenecektir.
+çıktılarından (`outputs/deney1_cikti.txt` – `outputs/deney5_cikti.txt`)
+elde edilmiştir.
