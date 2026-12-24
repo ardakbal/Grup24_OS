@@ -1,0 +1,98 @@
+[  0.0000s] Simülasyon başlatıldı (dosya: configs/deney4_darbogaz.cfg, süre: 60 sn, iş parçacığı: 14).
+[  0.0002s] Deadlock izleyici başlatıldı (periyot: 100 ms).
+[  0.0005s] İş parçacığı C1, A tampon kilidini aldı.
+[  0.0005s] İş parçacığı C2, A tampon kilidini aldı.
+[  0.0005s] İş parçacığı C3, A tampon kilidini aldı.
+[  0.0006s] İş parçacığı C4, A tampon kilidini aldı.
+[  0.0006s] İş parçacığı C5, A tampon kilidini aldı.
+[  0.0007s] İş parçacığı C7, A tampon kilidini aldı.
+[  0.0007s] İş parçacığı C8, A tampon kilidini aldı.
+[  0.0007s] İş parçacığı C9, A tampon kilidini aldı.
+[  0.0008s] İş parçacığı C10, A tampon kilidini aldı.
+[  0.0008s] İş parçacığı C6, A tampon kilidini aldı.
+[  0.0505s] İş parçacığı P2, A tampon kilidini aldı.
+[  0.0505s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 1/5).
+[  0.0505s] İş parçacığı P4, A tampon kilidini aldı.
+[  0.0506s] İş parçacığı P4, A tampon kilidini bıraktı (doluluk: 2/5).
+[  0.0506s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 1/5).
+[  0.0506s] P4: A tamponuna 1 üretti.
+[  0.0506s] C2: A tamponundan 1 aldı.
+[  0.0506s] P2: A tamponuna 1 üretti.
+[  0.0506s] İş parçacığı P1, A tampon kilidini aldı.
+[  0.0507s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 2/5).
+[  0.0507s] P1: A tamponuna 1 üretti.
+[  0.0507s] İş parçacığı C3, A tampon kilidini bıraktı (doluluk: 1/5).
+[  0.0507s] İş parçacığı P3, A tampon kilidini aldı.
+[  0.0507s] C3: A tamponundan 1 aldı.
+[  0.0508s] İş parçacığı P3, A tampon kilidini bıraktı (doluluk: 2/5).
+[  0.0508s] P3: A tamponuna 1 üretti.
+[  0.0508s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 1/5).
+[  0.0508s] C1: A tamponundan 1 aldı.
+[  0.0509s] İş parçacığı C4, A tampon kilidini bıraktı (doluluk: 0/5).
+[  0.0509s] C4: A tamponundan 1 aldı.
+[  0.0607s] C2: 1 öğesini tüketti.
+[  0.0608s] İş parçacığı C2, A tampon kilidini aldı.
+[  0.0608s] C3: 1 öğesini tüketti.
+[  0.0608s] İş parçacığı C3, A tampon kilidini aldı.
+[  0.0609s] C1: 1 öğesini tüketti.
+[  0.0609s] İş parçacığı C1, A tampon kilidini aldı.
+[  0.0610s] C4: 1 öğesini tüketti.
+[  0.0610s] İş parçacığı C4, A tampon kilidini aldı.
+
+... [ara log satirlari kisaltildi; toplam 33528 satir] ...
+
+--- Ornek Kaynak Cekismesi Kayitlari (ilk 5) ---
+[  0.1005s] [KAYNAK ÇEKİŞMESİ] A tamponu için 10 iş parçacığı eşzamanlı bekliyor (sahip: yok/koşul beklemesinde, bekleyenler: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10).
+[  2.1073s] [KAYNAK ÇEKİŞMESİ] A tamponu için 10 iş parçacığı eşzamanlı bekliyor (sahip: yok/koşul beklemesinde, bekleyenler: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10).
+[  4.1140s] [KAYNAK ÇEKİŞMESİ] A tamponu için 10 iş parçacığı eşzamanlı bekliyor (sahip: yok/koşul beklemesinde, bekleyenler: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10).
+[  6.1208s] [KAYNAK ÇEKİŞMESİ] A tamponu için 10 iş parçacığı eşzamanlı bekliyor (sahip: yok/koşul beklemesinde, bekleyenler: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10).
+[  8.1274s] [KAYNAK ÇEKİŞMESİ] A tamponu için 10 iş parçacığı eşzamanlı bekliyor (sahip: yok/koşul beklemesinde, bekleyenler: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10).
+
+--- Ornek Bloke Uyarisi Kayitlari (ilk 5) ---
+[  1.1041s] [BLOKE UYARISI] C1 iş parçacığı A tamponu için 1003 ms'dir bloke durumda.
+[  1.1041s] [BLOKE UYARISI] C2 iş parçacığı A tamponu için 1003 ms'dir bloke durumda.
+[  1.1041s] [BLOKE UYARISI] C3 iş parçacığı A tamponu için 1003 ms'dir bloke durumda.
+[  1.1041s] [BLOKE UYARISI] C4 iş parçacığı A tamponu için 1003 ms'dir bloke durumda.
+[  1.1041s] [BLOKE UYARISI] C5 iş parçacığı A tamponu için 1003 ms'dir bloke durumda.
+
+--- Kapanis ve Performans Ozeti ---
+[ 59.9935s] C5: A tamponundan 1186 aldı.
+[ 59.9960s] C8: 1186 öğesini tüketti.
+[ 59.9961s] İş parçacığı C8, A tampon kilidini aldı.
+[ 60.0013s] Süre doldu, iş parçacıkları güvenli biçimde sonlandırılıyor...
+[ 60.0016s] İş parçacığı C8, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0016s] İş parçacığı C10, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0016s] C8: Üretim=0, Tüketim=475, Aktarım=0, Bekleme=55121306 us
+[ 60.0016s] İş parçacığı C2, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0016s] C10: Üretim=0, Tüketim=474, Aktarım=0, Bekleme=55133886 us
+[ 60.0016s] C2: Üretim=0, Tüketim=475, Aktarım=0, Bekleme=55125957 us
+[ 60.0016s] İş parçacığı C3, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0017s] C3: Üretim=0, Tüketim=479, Aktarım=0, Bekleme=55080587 us
+[ 60.0017s] İş parçacığı C1, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0017s] C1: Üretim=0, Tüketim=468, Aktarım=0, Bekleme=55188921 us
+[ 60.0017s] İş parçacığı C6, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0017s] C6: Üretim=0, Tüketim=473, Aktarım=0, Bekleme=55137087 us
+[ 60.0017s] İş parçacığı C7, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0018s] C7: Üretim=0, Tüketim=475, Aktarım=0, Bekleme=55130963 us
+[ 60.0018s] İş parçacığı C9, A tampon kilidini bıraktı (sonlandırma).
+[ 60.0018s] C9: Üretim=0, Tüketim=472, Aktarım=0, Bekleme=55152384 us
+[ 60.0021s] C4: Üretim=0, Tüketim=474, Aktarım=0, Bekleme=55119911 us
+[ 60.0037s] C5: Üretim=0, Tüketim=476, Aktarım=0, Bekleme=55107043 us
+[ 60.0103s] P2: Üretim=1185, Tüketim=0, Aktarım=0, Bekleme=62430 us
+[ 60.0225s] Deadlock izleyici özeti | Kilitlenme: 0 (Sıklık: 0.0000 olay/sn) | Bloke uyarısı: 252 | Kaynak çekişmesi: 30 (Maks. eşzamanlı bekleyen A:10, B:0)
+[ 60.0356s] P3: Üretim=1186, Tüketim=0, Aktarım=0, Bekleme=63056 us
+[ 60.0420s] P4: Üretim=1186, Tüketim=0, Aktarım=0, Bekleme=66845 us
+[ 60.0459s] P1: Üretim=1186, Tüketim=0, Aktarım=0, Bekleme=65273 us
+
+============================================================
+                PERFORMANS ANALİZİ ÖZETİ                    
+============================================================
+ Toplam Çalışma Süresi       : 60.05 sn
+ Toplam Üretilen Öğe         : 4743
+ Toplam Tüketilen Öğe        : 4741
+ Üretim Verimi (Throughput)  : 78.99 öğe/sn
+ Tüketim Verimi (Throughput) : 78.96 öğe/sn
+ Ortalama Bekleme Süresi     : 58.095 ms
+ Toplam Bloke Olma Süresi    : 551555.649 ms
+ Tespit Edilen Kilitlenme    : 0
+============================================================
