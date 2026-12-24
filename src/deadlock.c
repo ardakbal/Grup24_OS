@@ -436,6 +436,7 @@ void *deadlock_monitor_thread(void *arg) {
     int dl_idx2 = -1;
 
     bool test_mode_active = false;
+    bool ctrl_initialized = false;
     DeadlockTestCtrl ctrl;
     DeadlockTesterArg targ1, targ2;
     pthread_t tester_tids[2];
@@ -457,6 +458,7 @@ void *deadlock_monitor_thread(void *arg) {
         ctrl.idx2 = dl_idx2;
         pthread_mutex_init(&ctrl.mutex, NULL);
         pthread_cond_init(&ctrl.cond, NULL);
+        ctrl_initialized = true;
 
         targ1.ctrl = &ctrl;
         targ1.thread_idx = dl_idx1;
@@ -584,14 +586,16 @@ void *deadlock_monitor_thread(void *arg) {
     }
 
     /* Test iş parçacıklarını güvenle sonlandır ve bekle */
-    if (testers_started > 0) {
-        pthread_mutex_lock(&ctrl.mutex);
-        ctrl.recover = 1;
-        pthread_cond_broadcast(&ctrl.cond);
-        pthread_mutex_unlock(&ctrl.mutex);
+    if (ctrl_initialized) {
+        if (testers_started > 0) {
+            pthread_mutex_lock(&ctrl.mutex);
+            ctrl.recover = 1;
+            pthread_cond_broadcast(&ctrl.cond);
+            pthread_mutex_unlock(&ctrl.mutex);
 
-        for (int i = 0; i < testers_started; i++) {
-            pthread_join(tester_tids[i], NULL);
+            for (int i = 0; i < testers_started; i++) {
+                pthread_join(tester_tids[i], NULL);
+            }
         }
         pthread_cond_destroy(&ctrl.cond);
         pthread_mutex_destroy(&ctrl.mutex);
