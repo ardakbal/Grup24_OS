@@ -60,13 +60,14 @@ bool worker_push(const ThreadArg *arg,
 
     Buffer *out = &ctx->buffers[t->out_buf];
 
-    uint64_t wait = 0;
+    uint64_t wait = 0, blocked = 0;
 
     int result = buffer_push(ctx, out, item,
-                             t->index, &wait);
+                             t->index, &wait, &blocked);
 
     stats->attempts++;
     stats->wait_us += wait;
+    stats->block_us += blocked;
 
     if (result != 0)
         return false;
@@ -112,12 +113,7 @@ void worker_finish(const ThreadArg *arg,
     m->total_wait_us += stats->wait_us;
     m->wait_events += stats->attempts;
 
-    /*
-     * Ortak tampon fonksiyonları gerçek bloke süresini
-     * ayrı vermediğinden bekleme süresi tahmin olarak
-     * kullanılır.
-     */
-    m->total_block_us += stats->wait_us;
+    m->total_block_us += stats->block_us;
 
     pthread_mutex_unlock(&m->mutex);
 
@@ -125,12 +121,12 @@ void worker_finish(const ThreadArg *arg,
               "%s: Üretim=%" PRIu64
               ", Tüketim=%" PRIu64
               ", Aktarım=%" PRIu64
-              ", Bekleme=%" PRIu64 " us",
+              ", Bekleme=%" PRIu64 " us, Bloke=%" PRIu64 " us",
               arg->tcfg->name,
               stats->produced,
               stats->consumed,
               stats->forwarded,
-              stats->wait_us);
+              stats->wait_us, stats->block_us);
 }
 
 /*
