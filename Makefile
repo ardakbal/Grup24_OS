@@ -3,7 +3,7 @@
 # Derleme dosyası (Makefile)
 
 CC      = gcc
-CFLAGS  = -Wall -Wextra -O2 -pthread -Isrc -Isrc/common
+CFLAGS  = -std=c11 -Wall -Wextra -O2 -pthread -Isrc -Isrc/common
 LDFLAGS = -pthread
 
 TARGET  = sim

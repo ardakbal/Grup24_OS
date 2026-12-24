@@ -45,7 +45,7 @@ int main(int argc, char *argv[]) {
     pthread_mutex_init(&ctx.log_mutex, NULL);
     metrics_init(&ctx.metrics);
     tracker_init(&ctx.tracker);
-    ctx.running = 1;
+    atomic_init(&ctx.running, true);
 
     /* 3. Tanımlı tamponları (A ve B) başlat */
     const char buf_names[MAX_BUFFERS] = {'A', 'B'};
@@ -91,20 +91,20 @@ int main(int argc, char *argv[]) {
         if (pthread_create(&worker_tids[i], NULL, entry_fn, &worker_args[i]) != 0) {
             fprintf(stderr, "[HATA] %s iş parçacığı oluşturulamadı.\n",
                     ctx.config.threads[i].name);
-            ctx.running = 0;
+            atomic_store(&ctx.running, false);
             break;
         }
         created_count++;
     }
 
     /* 6. Belirlenen süre (t saniye) boyunca simülasyonu çalıştır */
-    if (ctx.running) {
+    if (atomic_load(&ctx.running)) {
         sleep((unsigned int)ctx.config.duration_sec);
     }
 
     /* 7. Güvenli sonlandırma: bayrağı indir ve bekleyen iş parçacıklarını uyandır */
     log_event(&ctx, "Süre doldu, iş parçacıkları güvenli biçimde sonlandırılıyor...");
-    ctx.running = 0;
+    atomic_store(&ctx.running, false);
 
     for (int i = 0; i < MAX_BUFFERS; i++) {
         if (ctx.config.buf_size[i] > 0) {

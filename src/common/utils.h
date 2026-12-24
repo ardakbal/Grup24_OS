@@ -12,7 +12,7 @@
 #define UTILS_H
 
 #include <pthread.h>
-#include <signal.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -118,7 +118,7 @@ typedef struct {
     Metrics              metrics;             /* Performans metrikleri */
     ResourceTracker      tracker;             /* Deadlock kaynak izleme tablosu */
     pthread_mutex_t      log_mutex;           /* Thread-safe loglama kilidi */
-    volatile sig_atomic_t running;            /* 1: çalışıyor, 0: durduruluyor */
+    atomic_bool running;                      /* Atomik okumalarla kapanış isteği tüm çalışanlara iletilir. */
 } SimContext;
 
 /**
