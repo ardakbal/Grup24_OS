@@ -23,7 +23,8 @@ Grup24_OS/
 │   ├── deney4_darbogaz.cfg
 │   └── deney5_dongusel.cfg
 ├── docs/
-│   └── REPORT.pdf
+│   ├── REPORT.pdf
+│   └── deneyler-performans.md
 ├── outputs/
 └── src/
     ├── main.c
@@ -37,7 +38,7 @@ Grup24_OS/
 
 ## Derleme ve Çalıştırma
 
-Proje POSIX thread (`pthread`) kütüphanesi ile Linux/WSL ortamında `make` kullanılarak derlenir:
+Proje C11 destekli GCC ve POSIX thread (`pthread`) kütüphanesi ile Linux/WSL ortamında `make` kullanılarak derlenir:
 
 ```bash
 make
@@ -55,6 +56,24 @@ Derleme dosyalarını temizlemek için:
 make clean
 ```
 
+## Deneyler ve rapor
+
+[Teknik rapor (PDF)](docs/REPORT.pdf) · [Deneyler ve performans değerlendirmesi](docs/deneyler-performans.md) · [Terminal kayıtları](outputs/)
+
+Her yapılandırma 60 saniye çalışır. Üçüncü senaryoda iki yardımcı iş parçacığı ters sırada kilit alarak yapay kilitlenme oluşturur. Beşinci senaryoda öğeler iki tampon arasında dolaşır. Yalnızca son tüketicilerin tamamladığı öğeler tüketim verimine katılır.
+
+Linux veya WSL üzerinde beş deneyi sırayla çalıştırmak ve tam günlükleri teslim kayıtlarından ayrı tutmak için aşağıdaki komutları proje kökünde çalıştırın.
+
+```bash
+make
+mkdir -p runs
+for cfg in configs/deney*.cfg; do
+    ./sim "$cfg" > "runs/$(basename "$cfg" .cfg).txt" || exit 1
+done
+```
+
+Rapordaki ölçümler Windows üzerinde MinGW-w64 GCC 15.2.0 ile alınmıştır. İşletim sistemi, zamanlayıcı ve günlük hedefi sonuçları etkileyebilir.
+
 ## Yapılandırma Dosyası (`.cfg`) Formatı
 
 ```text
@@ -70,7 +89,7 @@ P1:10       // P1 üreticisi her 10 ms'de bir öğe üretir
 C1:10       // C1 tüketicisi her 10 ms'de bir öğe tüketir
 ```
 
-## Modül Arayüzleri (Ekip Entegrasyon Kontratı)
+## Modül arayüzleri
 
 `src/main.c` aşağıdaki iş parçacığı giriş fonksiyonlarını çağırır:
 

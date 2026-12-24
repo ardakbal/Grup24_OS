@@ -1,6 +1,6 @@
 ## e. Deneyler
 
-Aynı üretici–tüketici uygulaması beş farklı yapılandırmayla çalıştırıldı. Her senaryo için ayrı bir süreç başlatıldı. Böylece tamponlar boş, sayaçlar sıfır olarak başladı. Deneyler Windows üzerinde MinGW-w64 GCC 15.2.0 ile derlenmiş aynı program kullanılarak sırayla yürütüldü. Derleyicide O2 optimizasyonu etkinleştirildi. Zaman damgalı terminal çıktısı her deney için ayrı bir dosyaya yönlendirildi.
+Aynı üretici–tüketici uygulaması beş farklı yapılandırmayla çalıştırıldı. Her senaryo için ayrı bir süreç başlatıldı. Böylece tamponlar boş, sayaçlar sıfır olarak başladı. Deneyler Windows üzerinde MinGW-w64 GCC 15.2.0 ve C11 standardıyla derlenmiş aynı program kullanılarak sırayla yürütüldü. Derleyicide -O2 optimizasyonu etkinleştirildi. Zaman damgalı terminal çıktısı her deney için ayrı bir dosyaya yönlendirildi.
 
 | Deney | Üretici sayısı × üretim aralığı | Tüketici sayısı × işlem süresi | Tampon kapasitesi | Amaç |
 |---|---|---|---|---|
@@ -26,18 +26,18 @@ Toplam bloke süresi üretici ve tüketicilerin sürelerinin toplamıdır. Birde
 
 | Deney | Süre (sn) | Üretim (öğe/sn) | Tüketim (öğe/sn) | Ort. bekleme (ms) | Toplam bloke (ms) | Kilitlenme | Olay/sn |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 60,03 | 115,35 | 115,23 | 0,098 | 1.360,292 | 0 | 0,0000 |
-| 2 | 60,05 | 612,83 | 612,48 | 0,577 | 42.472,029 | 0 | 0,0000 |
-| 3 | 60,05 | 181,65 | 181,46 | 3,385 | 108.435,766 | 6 | 0,0999 |
-| 4 | 60,07 | 62,43 | 62,42 | 71,552 | 537.420,869 | 0 | 0,0000 |
-| 5 | 60,03 | 15,89 | 15,89 | 95,792 | 549.270,854 | 0 | 0,0000 |
+| 1 | 60,08 | 119,23 | 119,18 | 0,089 | 1.274,789 | 0 | 0,0000 |
+| 2 | 60,02 | 615,12 | 614,79 | 0,428 | 31.601,799 | 0 | 0,0000 |
+| 3 | 60,04 | 177,45 | 177,20 | 3,440 | 106.857,499 | 6 | 0,0999 |
+| 4 | 60,07 | 62,94 | 62,92 | 71,098 | 538.497,641 | 0 | 0,0000 |
+| 5 | 60,06 | 15,75 | 15,72 | 97,404 | 553.254,518 | 0 | 0,0000 |
 
-**Düşük ve yüksek yük.** İlk deneyde 6.925 öğe üretildi ve 6.918 öğenin işlemi tamamlandı. İkinci deneyde tüketim verimi 5,32 katına çıkarken çağrı başına bekleme 0,098 ms’den 0,577 ms’ye yükseldi. Daha fazla iş parçacığı aynı anda çalışırken ortak tampona erişim için daha uzun süre beklendi. Tampon kapasitesi de 6’dan 20’ye çıktığı için verim artışında bu iki değişkenin payı ayrı ayrı belirlenemedi.
+**Düşük ve yüksek yük.** İlk deneyde 7.163 öğe üretildi ve 7.160 öğenin işlemi tamamlandı. İkinci deneyde tüketim verimi 5,16 katına çıkarken çağrı başına bekleme 0,089 ms düzeyinden 0,428 ms düzeyine yükseldi. Daha fazla iş parçacığı aynı anda çalışırken ortak tampona erişim için daha uzun süre beklendi. Tampon kapasitesi de 6’dan 20’ye çıktığı için bu iki değişkenin etkisi ayrı ayrı belirlenemedi.
 
-**Kilitlenme.** İlk olay 1,1352. saniyede kaydedildi. DL1, A kilidini tutarken B’yi istedi. DL2 ise B kilidini tutarken A’yı istedi. İzleyici döngüyü saptadıktan sonra kurtarma sinyali gönderdi ve test iş parçacıkları kilitlerini bıraktı. Yaklaşık on saniye arayla yinelenen altı olay testin zamanlamasını yansıtır. Bu sıklık normal çalışmadaki kilitlenme olasılığını göstermez.
+**Kilitlenme.** İzleyici ilk olayı başlangıçtan 1,2444 saniye sonra kaydetti. DL1, A kilidini tutarken B’yi istedi. DL2 ise B kilidini tutarken A’yı istedi. İzleyici kurtarma sinyalini gönderince test iş parçacıkları kilitlerini bıraktı. Yaklaşık on saniye arayla yinelenen altı olay testin zamanlamasını yansıtır. Bu sıklık normal çalışmadaki kilitlenme olasılığını göstermez.
 
-**Darboğaz.** Dört üreticinin her biri 50 ms aralıkla çalıştığından, diğer maliyetler ihmal edildiğinde toplam üretim kapasitesi saniyede 80 öğedir. Ölçülen üretim 62,43 öğe/sn, tüketim ise 62,42 öğe/sn oldu. On tüketici, üreticilerin sağladığı öğeleri hızla işleyip boş tamponda bekledi. Bu nedenle düşük verime rağmen toplam bloke süresi 537 saniyeyi aştı.
+**Darboğaz.** Dört üreticinin her biri 50 ms aralıkla çalıştığından diğer maliyetler ihmal edildiğinde toplam üretim kapasitesi saniyede 80 öğedir. Ölçülen üretim 62,94 öğe/sn, tüketim ise 62,92 öğe/sn oldu. On tüketici, üreticilerin sağladığı öğeleri hızla işleyip boş tamponda bekledi. Toplam bloke süresi yaklaşık 538 saniyeye ulaştı.
 
-**Döngüsel bağımlılık.** Üreticiler 954 yeni öğe ekledi ve son tüketiciler 954 öğeyi tamamladı. Ayrıca 1.908 ara aktarım gerçekleşti. Bunlar tüketim sayısına eklenseydi verim üç kat yüksek görünecekti. Seyrek üretim ve ara adımlardaki veri bekleyişiyle birlikte en yüksek ortalama bekleme bu deneyde ölçüldü. İzleyici 268 uzun bekleme uyarısı verdi. Tamponlar arasında döngüsel veri akışı bulunmasına rağmen iş parçacıkları iki kilidi aynı anda tutmadığından üçüncü deneydeki kilit döngüsü oluşmadı.
+**Döngüsel bağımlılık.** Üreticiler 946 yeni öğe ekledi ve son tüketiciler 944 öğeyi tamamladı. Ayrıca 1.890 ara aktarım gerçekleşti. Bunlar tüketim sayısına eklenseydi verim 3,00 kat yüksek görünecekti. Seyrek üretim ve ara adımlardaki bekleyişlerle birlikte en yüksek ortalama bekleme bu deneyde ölçüldü. İzleyici 288 uzun bekleme uyarısı verdi. Ara tüketiciler giriş kilidini bırakarak ilerlediği için üçüncü deneydeki kilit döngüsü oluşmadı.
 
 Beş deneyin kısaltılmış terminal kayıtları outputs klasöründeki deney1_cikti.txt ile deney5_cikti.txt arasındaki dosyalarda yer almaktadır. İş parçacığı özetleri ve tespit edilen tüm kilitlenme olayları korunmuştur.

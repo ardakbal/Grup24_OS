@@ -1,65 +1,65 @@
 [  0.0000s] Simülasyon başlatıldı (dosya: configs/deney1_dusuk_yuk.cfg, süre: 60 sn, iş parçacığı: 4).
 [  0.0003s] Deadlock izleyici başlatıldı (periyot: 100 ms).
-[  0.0004s] İş parçacığı C2, A tampon kilidini aldı.
 [  0.0006s] İş parçacığı C1, A tampon kilidini aldı.
-[  0.0112s] İş parçacığı P1, A tampon kilidini aldı.
-[  0.0113s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 1/6).
-[  0.0113s] P1: A tamponuna 1 üretti.
-[  0.0113s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 0/6).
-[  0.0113s] C2: A tamponundan 1 aldı.
-[  0.0114s] İş parçacığı P2, A tampon kilidini aldı.
-[  0.0114s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 1/6).
-[  0.0114s] P2: A tamponuna 1 üretti.
-[  0.0114s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 0/6).
-[  0.0114s] C1: A tamponundan 1 aldı.
-[  0.0272s] C1: 1 öğesini tüketti.
-[  0.0272s] C2: 1 öğesini tüketti.
-[  0.0272s] İş parçacığı P2, A tampon kilidini aldı.
-[  0.0273s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 1/6).
-[  0.0273s] P2: A tamponuna 2 üretti.
-[  0.0273s] İş parçacığı P1, A tampon kilidini aldı.
-[  0.0273s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 2/6).
-[  0.0273s] P1: A tamponuna 2 üretti.
-[  0.0273s] İş parçacığı C1, A tampon kilidini aldı.
-[  0.0273s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 1/6).
-[  0.0273s] C1: A tamponundan 2 aldı.
-[  0.0273s] İş parçacığı C2, A tampon kilidini aldı.
-[  0.0274s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 0/6).
-[  0.0274s] C2: A tamponundan 2 aldı.
-[  0.0390s] C2: 2 öğesini tüketti.
-[  0.0390s] C1: 2 öğesini tüketti.
-[  0.0390s] İş parçacığı P1, A tampon kilidini aldı.
-[  0.0390s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 1/6).
-... [Ara satırlar kısaltıldı. Kilitlenme kayıtları ve iş parçacığı özetleri korundu. Toplam 48496 satır.] ...
-[ 59.9966s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 6/6).
-[ 59.9966s] C2: 3458 öğesini tüketti.
-[ 59.9967s] İş parçacığı P2, A tampon kilidini aldı.
-[ 59.9966s] P1: A tamponuna 3464 üretti.
-[ 59.9967s] İş parçacığı C1, A tampon kilidini aldı.
-[ 59.9967s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 5/6).
-[ 59.9967s] C1: A tamponundan 3461 aldı.
-[ 59.9968s] İş parçacığı C2, A tampon kilidini aldı.
-[ 59.9968s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 4/6).
-[ 59.9968s] C2: A tamponundan 3462 aldı.
-[ 59.9968s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 5/6).
-[ 59.9968s] P2: A tamponuna 3461 üretti.
-[ 60.0047s] Süre doldu, iş parçacıkları güvenli biçimde sonlandırılıyor...
-[ 60.0201s] P2: Üretim=3461, Tüketim=0, Aktarım=0, Bekleme=429918 us, Bloke=429512 us
-[ 60.0202s] C2: Üretim=0, Tüketim=3461, Aktarım=0, Bekleme=260894 us, Bloke=260605 us
-[ 60.0202s] C1: Üretim=0, Tüketim=3457, Aktarım=0, Bekleme=257888 us, Bloke=257652 us
-[ 60.0202s] P1: Üretim=3464, Tüketim=0, Aktarım=0, Bekleme=412935 us, Bloke=412523 us
-[ 60.0343s] Deadlock izleyici özeti | Kilitlenme: 0 (Sıklık: 0.0000 olay/sn) | Bloke uyarısı: 0 | Kaynak çekişmesi: 21 (Maks. eşzamanlı bekleyen A:4, B:0)
+[  0.0007s] İş parçacığı C2, A tampon kilidini aldı.
+[  0.0159s] İş parçacığı P2, A tampon kilidini aldı.
+[  0.0160s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 1/6).
+[  0.0160s] P2: A tamponuna 1 üretti.
+[  0.0160s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 0/6).
+[  0.0160s] C1: A tamponundan 1 aldı.
+[  0.0160s] İş parçacığı P1, A tampon kilidini aldı.
+[  0.0161s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 1/6).
+[  0.0161s] P1: A tamponuna 1 üretti.
+[  0.0161s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 0/6).
+[  0.0161s] C2: A tamponundan 1 aldı.
+[  0.0325s] C2: 1 öğesini tüketti.
+[  0.0325s] İş parçacığı C2, A tampon kilidini aldı.
+[  0.0325s] C1: 1 öğesini tüketti.
+[  0.0326s] İş parçacığı C1, A tampon kilidini aldı.
+[  0.0326s] İş parçacığı P1, A tampon kilidini aldı.
+[  0.0326s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 1/6).
+[  0.0326s] P1: A tamponuna 2 üretti.
+[  0.0327s] İş parçacığı P2, A tampon kilidini aldı.
+[  0.0327s] İş parçacığı P2, A tampon kilidini bıraktı (doluluk: 2/6).
+[  0.0327s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 1/6).
+[  0.0327s] P2: A tamponuna 2 üretti.
+[  0.0327s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 0/6).
+[  0.0327s] C2: A tamponundan 2 aldı.
+[  0.0327s] C1: A tamponundan 2 aldı.
+[  0.0500s] İş parçacığı P1, A tampon kilidini aldı.
+[  0.0501s] C2: 2 öğesini tüketti.
+[  0.0501s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 1/6).
+[  0.0501s] P1: A tamponuna 3 üretti.
+... [Ara satırlar kısaltıldı. Kilitlenme kayıtları ve iş parçacığı özetleri korundu. Toplam 50176 satır.] ...
+[ 60.0122s] P2: A tamponuna 3575 üretti.
+[ 60.0123s] İş parçacığı P1, A tampon kilidini aldı.
+[ 60.0125s] İş parçacığı P1, A tampon kilidini bıraktı (doluluk: 3/6).
+[ 60.0125s] P1: A tamponuna 3588 üretti.
+[ 60.0124s] C2: 3573 öğesini tüketti.
+[ 60.0126s] İş parçacığı C2, A tampon kilidini aldı.
+[ 60.0126s] İş parçacığı C2, A tampon kilidini bıraktı (doluluk: 2/6).
+[ 60.0126s] C2: A tamponundan 3574 aldı.
+[ 60.0124s] C1: 3587 öğesini tüketti.
+[ 60.0127s] İş parçacığı C1, A tampon kilidini aldı.
+[ 60.0127s] İş parçacığı C1, A tampon kilidini bıraktı (doluluk: 1/6).
+[ 60.0127s] C1: A tamponundan 3575 aldı.
+[ 60.0124s] Süre doldu, iş parçacıkları güvenli biçimde sonlandırılıyor...
+[ 60.0281s] C1: Üretim=0, Tüketim=3579, Aktarım=0, Bekleme=249225 us, Bloke=248770 us
+[ 60.0281s] C2: Üretim=0, Tüketim=3581, Aktarım=0, Bekleme=271479 us, Bloke=270583 us
+[ 60.0281s] P1: Üretim=3588, Tüketim=0, Aktarım=0, Bekleme=375449 us, Bloke=374219 us
+[ 60.0281s] P2: Üretim=3575, Tüketim=0, Aktarım=0, Bekleme=381940 us, Bloke=381217 us
+[ 60.0763s] Deadlock izleyici özeti | Kilitlenme: 0 (Sıklık: 0.0000 olay/sn) | Bloke uyarısı: 0 | Kaynak çekişmesi: 19 (Maks. eşzamanlı bekleyen A:4, B:0)
 
 ============================================================
                 PERFORMANS ANALİZİ ÖZETİ
 ============================================================
- Toplam Çalışma Süresi       : 60.03 sn
- Toplam Üretilen Öğe         : 6925
- Toplam Tüketilen Öğe        : 6918
- Üretim Verimi (Throughput)  : 115.35 öğe/sn
- Tüketim Verimi (Throughput) : 115.23 öğe/sn
- Tampon Çağrısı Sayısı       : 13845
- Ortalama Bekleme Süresi     : 0.098 ms
- Toplam Bloke Olma Süresi    : 1360.292 ms
+ Toplam Çalışma Süresi       : 60.08 sn
+ Toplam Üretilen Öğe         : 7163
+ Toplam Tüketilen Öğe        : 7160
+ Üretim Verimi (Throughput)  : 119.23 öğe/sn
+ Tüketim Verimi (Throughput) : 119.18 öğe/sn
+ Tampon Çağrısı Sayısı       : 14325
+ Ortalama Bekleme Süresi     : 0.089 ms
+ Toplam Bloke Olma Süresi    : 1274.789 ms
  Tespit Edilen Kilitlenme    : 0
 ============================================================
