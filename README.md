@@ -23,14 +23,21 @@ Grup24_OS/
 │   ├── deney4_darbogaz.cfg
 │   └── deney5_dongusel.cfg
 ├── docs/
-│   ├── REPORT.pdf
-│   └── deneyler-performans.md
+│   └── REPORT.pdf
 ├── outputs/
+│   ├── deney1_cikti.txt
+│   ├── deney2_cikti.txt
+│   ├── deney3_cikti.txt
+│   ├── deney4_cikti.txt
+│   └── deney5_cikti.txt
 └── src/
     ├── main.c
-    ├── producer.c / producer.h
-    ├── consumer.c / consumer.h
-    ├── deadlock.c / deadlock.h
+    ├── producer.c
+    ├── producer.h
+    ├── consumer.c
+    ├── consumer.h
+    ├── deadlock.c
+    ├── deadlock.h
     └── common/
         ├── utils.c
         └── utils.h
@@ -38,7 +45,7 @@ Grup24_OS/
 
 ## Derleme ve Çalıştırma
 
-Proje C11 destekli GCC ve POSIX thread (`pthread`) kütüphanesi ile Linux/WSL ortamında `make` kullanılarak derlenir:
+Proje C11 destekli GCC (`-std=c11 -Wall -Wextra -O2 -pthread`) ve POSIX thread (`pthread`) kütüphanesi ile `make` kullanılarak derlenir:
 
 ```bash
 make
@@ -50,19 +57,25 @@ Derleme sonucunda oluşan `sim` çalıştırılabilir dosyasını bir yapıland�
 ./sim configs/deney1_dusuk_yuk.cfg
 ```
 
-Derleme dosyalarını temizlemek için:
+Varsayılan deneyi (`configs/deney1_dusuk_yuk.cfg`) derleyip doğrudan çalıştırmak için:
+
+```bash
+make run
+```
+
+Derleme çıktılarını (`build/` ve `sim`) temizlemek için:
 
 ```bash
 make clean
 ```
 
-## Deneyler ve rapor
+## Deneyler ve Rapor
 
-[Teknik rapor (PDF)](docs/REPORT.pdf) · [Deneyler ve performans değerlendirmesi](docs/deneyler-performans.md) · [Terminal kayıtları](outputs/)
+[Teknik Rapor (PDF)](docs/REPORT.pdf) · [Terminal Kayıtları](outputs/)
 
-Her yapılandırma 60 saniye çalışır. Üçüncü senaryoda iki yardımcı iş parçacığı ters sırada kilit alarak yapay kilitlenme oluşturur. Beşinci senaryoda öğeler iki tampon arasında dolaşır. Yalnızca son tüketicilerin tamamladığı öğeler tüketim verimine katılır.
+Her yapılandırma 60 saniye çalışır. Üçüncü senaryoda (`deadlock:1`) iki yardımcı iş parçacığı ters sırada kilit alarak yapay kilitlenme oluşturur. Beşinci senaryoda öğeler iki tampon arasında dolaşır; yalnızca son tüketicilerin tamamladığı öğeler tüketim verimine katılır.
 
-Linux veya WSL üzerinde beş deneyi sırayla çalıştırmak ve tam günlükleri teslim kayıtlarından ayrı tutmak için aşağıdaki komutları proje kökünde çalıştırın.
+Linux veya WSL üzerinde beş deneyi sırayla çalıştırmak ve tam günlükleri teslim kayıtlarından ayrı tutmak için aşağıdaki komutları proje kökünde çalıştırın:
 
 ```bash
 make
@@ -80,6 +93,7 @@ Rapordaki ölçümler Windows üzerinde MinGW-w64 GCC 15.2.0 ile alınmıştır.
 A[22]       // Paylaşılan A tamponunun boyutu
 B[12]       // Paylaşılan B tamponunun boyutu
 t:60        // Çalışma süresi (saniye)
+deadlock:1  // (İsteğe bağlı) Yapay kilitlenme test modunu etkinleştirir
 
 P1>A        // P1 üreticisi A tamponuna veri üretir
 A>C1        // C1 tüketicisi A tamponundan veri tüketir
@@ -89,7 +103,7 @@ P1:10       // P1 üreticisi her 10 ms'de bir öğe üretir
 C1:10       // C1 tüketicisi her 10 ms'de bir öğe tüketir
 ```
 
-## Modül arayüzleri
+## Modül Arayüzleri
 
 `src/main.c` aşağıdaki iş parçacığı giriş fonksiyonlarını çağırır:
 
